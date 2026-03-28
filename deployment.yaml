@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: satisfactory
+  labels:
+    app: satisfactory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: satisfactory
+  template:
+    metadata:
+      labels:
+        app: satisfactory
+    spec:
+      containers:
+      - name: satisfactory
+        image: wolveix/satisfactory-server:latest
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          privileged: true
+        env:
+          - name: DEBUG
+            value: "false"
+          - name: MAXPLAYERS
+            value: "8"
+          - name: PGID
+            value: "1000"
+          - name: PUID
+            value: "1000"
+          - name: SKIPUPDATE
+            value: "false"
+          - name: STEAMBETA
+            value: "false"
+        volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: data
+              mountPath: /config/gamefiles
+        resources:
+            requests:
+              cpu: "2"
+              memory: "8Gi"
+      volumes:
+          - name: data
+            persistentVolumeClaim: 
+              claimName: satisfactory-data-claim
+          - name: config
+            persistentVolumeClaim: 
+              claimName: satisfactory-config-claim
+        
